@@ -90,6 +90,19 @@ function AppShell() {
   const selectInventoryTab = (tab: "Gear" | "Skills") => { setActiveInventoryTab(tab); setSelectedDetail(null); setSkillSlot(null); setAssigningSkillID(null); if (tab === "Skills") setFilterSlot(null); };
   const show = (screen: Screen) => { if (screen === "Profile") previousScreen.current = game.screen === "Profile" ? previousScreen.current : game.screen; else if (game.screen !== "Profile") previousScreen.current = game.screen; game.clearMessages(); game.setScreen(screen); setSelectedDetail(null); };
   const guarded = async (action: string, payload: Record<string, any> = {}) => { try { await game.run(action, payload); setSelectedDetail(null); } catch {} };
+  const continueFromBattleOutcome = async () => {
+    const outcome = gameSave.lastBattleOutcome;
+    const shouldResumeExploration = Boolean(outcome?.won || outcome?.title === "Retreated");
+    await guarded("dismiss_outcome");
+    if (shouldResumeExploration) {
+      const savedRegion = progress.regionProgress.find((item: any) => item.regionNumber === progress.lastRegionNumber && item.isUnlocked);
+      if (savedRegion) setRegionNumber(savedRegion.regionNumber);
+      setMapPosition({ x: progress.mapX, y: progress.mapY });
+      game.setScreen("Explore");
+    } else {
+      game.setScreen("Home");
+    }
+  };
   const objectiveRegion = progress.regionProgress.find((r: any) => r.isUnlocked && !r.bossDefeated)?.regionNumber ?? 6;
 
   if (currentBattle) return <BattleScreen save={gameSave} progress={progress} kind={kind} targetID={targetID} setTargetID={setTargetID} processing={game.isProcessing} act={guarded} onRetreat={() => game.run("retreat").catch(() => {})} wide={wide} />;
@@ -114,7 +127,7 @@ function AppShell() {
       </ScrollView>
     </View>{!currentBattle && !wide && game.screen !== "Explore" && nav}
     {confirmClassSwitch && <View style={styles.confirmOverlay}><Card style={styles.confirmCard}><Text style={styles.eyebrow}>CHANGE YOUR PATH?</Text><Text style={styles.sectionTitle}>Switch to {kind === "Wizard" ? "Necromancer" : "Wizard"}?</Text><Text style={styles.body}>Each class keeps its own level, gear, skills, and exploration progress. Your shared currency stays with you.</Text><View style={styles.row}><Button title="Stay here" kind="ghost" onPress={() => setConfirmClassSwitch(false)} /><Button title="Switch class" onPress={() => { setConfirmClassSwitch(false); guarded("switch_class", { characterClass: kind === "Wizard" ? "Necromancer" : "Wizard" }); }} /></View></Card></View>}
-    {gameSave.lastBattleOutcome && <View style={styles.confirmOverlay}><Card style={styles.resultCard}><Text style={styles.eyebrow}>{gameSave.lastBattleOutcome.won ? "FIELD REPORT · VICTORY" : "FIELD REPORT"}</Text><Text style={styles.pageTitle}>{gameSave.lastBattleOutcome.regionCleared ? "Region secured" : gameSave.lastBattleOutcome.won ? "Victory" : gameSave.lastBattleOutcome.title}</Text>{gameSave.lastBattleOutcome.regionCleared && <Text style={styles.sectionTitle}>The way forward is open.</Text>}<Text style={styles.body}>{gameSave.lastBattleOutcome.regionCleared ? `You defeated ${gameSave.lastBattleOutcome.encounterName ?? "the region boss"}. ${gameSave.lastBattleOutcome.nextRegionName ? `The ${gameSave.lastBattleOutcome.nextRegionName} trail is now open to this class.` : "This campaign's frontier is complete."}` : gameSave.lastBattleOutcome.summary}</Text><Button title="Continue to the map" onPress={() => guarded("dismiss_outcome")} /></Card></View>}
+    {gameSave.lastBattleOutcome && <View style={styles.confirmOverlay}><Card style={styles.resultCard}><Text style={styles.eyebrow}>{gameSave.lastBattleOutcome.won ? "FIELD REPORT · VICTORY" : "FIELD REPORT"}</Text><Text style={styles.pageTitle}>{gameSave.lastBattleOutcome.regionCleared ? "Region secured" : gameSave.lastBattleOutcome.won ? "Victory" : gameSave.lastBattleOutcome.title}</Text>{gameSave.lastBattleOutcome.regionCleared && <Text style={styles.sectionTitle}>The way forward is open.</Text>}<Text style={styles.body}>{gameSave.lastBattleOutcome.regionCleared ? `You defeated ${gameSave.lastBattleOutcome.encounterName ?? "the region boss"}. ${gameSave.lastBattleOutcome.nextRegionName ? `The ${gameSave.lastBattleOutcome.nextRegionName} trail is now open to this class.` : "This campaign's frontier is complete."}` : gameSave.lastBattleOutcome.summary}</Text><Button title="Continue to the map" onPress={continueFromBattleOutcome} /></Card></View>}
   </View>;
 }
 
@@ -136,7 +149,7 @@ function HomeScreen({ save, progress, regionNumber, onExplore, onShop, onGear }:
 function ExploreScreen({ save, progress, regionNumber, setRegionNumber, activeRegion, mapPosition, setMapPosition, selectedEncounterID, setSelectedEncounterID, notice, setNotice, act, wide, now, onLeaveHome }: any) {
   const { width, height } = useWindowDimensions();
   const viewportW = wide ? Math.min(width - 360, 1240) : Math.max(300, width - 28);
-  const viewportH = wide ? Math.min(Math.max(height * 0.48, 320), 520) : Math.min(Math.max(height * 0.43, 300), 430);
+  const viewportH = wide ? Math.min(Math.max(height * 0.62, 420), 700) : Math.min(Math.max(height * 0.50, 300), 520);
   const worldW = viewportW * 5; const worldH = regionNumber === 1 ? worldW * (2 / 3) : viewportH * 5;
   const currentProgress = progress; const regionRecords = currentProgress.regionProgress;
   const currentRecord = regionRecords.find((r: any) => r.regionNumber === regionNumber);
@@ -163,7 +176,10 @@ function ExploreScreen({ save, progress, regionNumber, setRegionNumber, activeRe
         const blocked = obstacles.some(([x, y, radius]: number[]) => Math.hypot(next.x - x, next.y - y) < radius);
         const riverTop = 0.35 + next.x * 0.27; const riverBottom = 0.54 + next.x * 0.2;
         const inRiver = next.y > riverTop && next.y < riverBottom;
-        const onBridge = next.x > 0.41 && next.x < 0.63 && next.y > 0.45 && next.y < 0.61;
+        // The bridge in the Region 1 map art runs diagonally from the lower-left
+        // bank to the upper-right bank. Keep a generous walkable corridor on it.
+        const bridgeCenterY = 0.97 - next.x;
+        const onBridge = next.x > 0.32 && next.x < 0.72 && Math.abs(next.y - bridgeCenterY) < 0.15;
         const crossesRiver = regionNumber === 1 && inRiver && !onBridge;
       if (blocked || crossesRiver) { const reason = blocked ? "A boulder blocks this stretch of trail." : "The river is too deep here. Follow the path to the stone bridge."; if (lastBlock.current !== reason) setNotice(reason); lastBlock.current = reason; return; }
       lastBlock.current = ""; positionRef.current = next; setNotice(""); setMapPosition(next);
