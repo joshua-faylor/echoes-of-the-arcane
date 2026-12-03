@@ -44,7 +44,7 @@ The core demo route is sign up → create character → Home → edit loadout �
 1. Guest can enter a Wizard or Necromancer campaign; refresh/reopen restores the local save.
 2. Character has two independent class records, with only its selected class receiving starter equipment.
 3. Home, Shop, Gear/Skills, Profile, and Explore are reachable; desktop navigation is across the top, mobile navigation along the bottom, and Explore hides global navigation.
-4. Movement is bounded by world edges, boulders, and river-crossing rules; markers show 35 campaign encounters across region selection.
+4. Movement is bounded only by each map's outer edges; decorative boulders and water do not block movement. The nearest encounter panel opens automatically within interaction range; markers and Field Guide entries remain tappable. The campaign includes 35 encounters across region selection.
 5. Normal/elite encounters offer an optional Quick Victory only when eligible; bosses require manual combat.
 6. Battle actions validate skill/mana/cooldown/target; minions, enemies, statuses, health, and rewards resolve; defeat and retreat behave as specified.
 7. Gear purchase/equip/upgrade/sell and loadout add/rename/clear/activate/delete update saved state and enforce eligibility.

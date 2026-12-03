@@ -33,12 +33,12 @@ The backend choice was made concrete: Supabase Auth/Postgres/RLS, a TypeScript E
 
 | Before | After |
 |---|---|
-| “Open world” | Connected explorable regions with a map camera, boundaries, and per-class boss gates. |
+| “Open world” | Connected explorable regions with a map camera, outer world bounds, and per-class boss gates. Decorative terrain collision was disabled after playtesting exposed incorrect barriers. |
 | “Improve a character” | Separate class records, skill unlock/XP, gear inventory, loadout CRUD, and shared wallet. |
 | “Some multiplayer battle later” | Multiplayer war/guilds are explicit future scope; the solo slice is the deliverable. |
 | “Save progress online” | Supabase JSONB aggregate, relational projections, owner RLS, optimistic version, Edge Function, atomic transaction. |
-| “Make it demoable” | Local guest play works without setup; Pages workflow and URL are prepared but not yet deployed; hosted accounts require configured public variables and Auth redirects. |
+| “Make it demoable” | Local guest play works without setup; the public Pages URL is deployed; hosted accounts require configured public variables and Auth redirects. |
 
 ## Current limits and follow-up
 
-The current implementation is a playable class/demo slice, not yet a verified public production release. GitHub repository/Pages deployment and deployment of this repo's Supabase migration/function remain setup steps. Cross-account isolation and live account recovery must be checked against the real project. Regions 3–6 currently reuse two existing map paintings with different palettes; unique region art and bespoke item/spell illustrations remain future art work. Audio files are included and playback is wired, but listening review and device playtesting are still needed. Combat tuning and session interruption behavior require device playtesting. See `QA_RESULTS.md` for the local browser checks completed so far.
+The current implementation is a playable class/demo slice, not yet a verified public production release. The GitHub repository, Pages deployment, Supabase migration, and `game-api` function are deployed. Cross-account isolation and live account recovery must be checked with two user-controlled accounts. Regions 3–6 currently reuse two existing map paintings with different palettes; unique region art and bespoke item/spell illustrations remain future art work. Audio files are included and playback is wired, but listening review and device playtesting are still needed. Combat tuning and session interruption behavior require device playtesting. See `QA_RESULTS.md` for the checks completed so far.

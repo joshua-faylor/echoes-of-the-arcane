@@ -158,10 +158,15 @@ function ExploreScreen({ save, progress, regionNumber, setRegionNumber, activeRe
   const top = Math.max(viewportH - worldH, Math.min(0, viewportH * 0.5 - mapPosition.y * worldH));
   const entries = encounterCatalog.filter(encounter => encounter.region === regionNumber);
   const close = (encounter: any) => { const [x, y] = encounterPositions[encounter.id] ?? [0.8, 0.2]; return Math.hypot(mapPosition.x - x, mapPosition.y - y) < 0.145; };
+  const nearestEncounter = entries
+    .map((encounter: any) => ({ encounter, distance: Math.hypot(mapPosition.x - (encounterPositions[encounter.id]?.[0] ?? 0.8), mapPosition.y - (encounterPositions[encounter.id]?.[1] ?? 0.2)) }))
+    .filter((item: any) => item.distance < 0.145)
+    .sort((a: any, b: any) => a.distance - b.distance)[0]?.encounter;
   const selected = entries.find(item => item.id === selectedEncounterID);
-  const defeatedAt = selected ? currentProgress.encounterDefeatTimes[selected.id] : null;
-  const waiting = selected && selected.rank !== "Boss" && defeatedAt && now > 0 && now - Date.parse(defeatedAt) < selected.respawn * 1000;
-  const direction = useRef({ x: 0, y: 0 }); const positionRef = useRef(mapPosition); const lastBlock = useRef(""); const [confirmHome, setConfirmHome] = useState(false); const [joystick, setJoystick] = useState({ x: 0, y: 0 });
+  const activeEncounter = nearestEncounter ?? selected;
+  const defeatedAt = activeEncounter ? currentProgress.encounterDefeatTimes[activeEncounter.id] : null;
+  const waiting = activeEncounter && activeEncounter.rank !== "Boss" && defeatedAt && now > 0 && now - Date.parse(defeatedAt) < activeEncounter.respawn * 1000;
+  const direction = useRef({ x: 0, y: 0 }); const positionRef = useRef(mapPosition); const [confirmHome, setConfirmHome] = useState(false); const [joystick, setJoystick] = useState({ x: 0, y: 0 });
 
   const setDirection = useCallback((x: number, y: number) => { const length = Math.hypot(x, y) || 1; direction.current = { x: x / length, y: y / length }; }, []);
   useEffect(() => { positionRef.current = mapPosition; }, [mapPosition]);
@@ -172,17 +177,9 @@ function ExploreScreen({ save, progress, regionNumber, setRegionNumber, activeRe
       const current = positionRef.current;
       const step = 0.0008;
       const next = { x: Math.max(0.06, Math.min(0.94, current.x + dx * step)), y: Math.max(0.06, Math.min(0.94, current.y + dy * step)) };
-        const obstacles = regionNumber === 1 ? [[0.73, 0.30, 0.055], [0.21, 0.34, 0.055], [0.64, 0.41, 0.05], [0.31, 0.55, 0.045], [0.44, 0.86, 0.07], [0.72, 0.88, 0.06], [0.89, 0.42, 0.04]] : [[0.43, 0.51, 0.035], [0.68, 0.57, 0.04], [0.38, 0.27, 0.03], [0.76, 0.35, 0.03]];
-        const blocked = obstacles.some(([x, y, radius]: number[]) => Math.hypot(next.x - x, next.y - y) < radius);
-        const riverTop = 0.35 + next.x * 0.27; const riverBottom = 0.54 + next.x * 0.2;
-        const inRiver = next.y > riverTop && next.y < riverBottom;
-        // The bridge in the Region 1 map art runs diagonally from the lower-left
-        // bank to the upper-right bank. Keep a generous walkable corridor on it.
-        const bridgeCenterY = 0.97 - next.x;
-        const onBridge = next.x > 0.32 && next.x < 0.72 && Math.abs(next.y - bridgeCenterY) < 0.15;
-        const crossesRiver = regionNumber === 1 && inRiver && !onBridge;
-      if (blocked || crossesRiver) { const reason = blocked ? "A boulder blocks this stretch of trail." : "The river is too deep here. Follow the path to the stone bridge."; if (lastBlock.current !== reason) setNotice(reason); lastBlock.current = reason; return; }
-      lastBlock.current = ""; positionRef.current = next; setNotice(""); setMapPosition(next);
+      // Map art is decorative for this prototype. Keep movement free inside the
+      // region bounds until collision geometry can be authored and reviewed in-game.
+      positionRef.current = next; setNotice(""); setMapPosition(next);
     }, 16);
     return () => clearInterval(timer);
   }, [regionNumber, setMapPosition, setNotice]);
@@ -207,7 +204,7 @@ function ExploreScreen({ save, progress, regionNumber, setRegionNumber, activeRe
       <View style={[styles.mapOuter, { width: viewportW, height: viewportH }]}>
         <View style={[styles.worldLayer, { width: worldW, height: worldH, left, top, backgroundColor: activeRegion.palette[0] }]}>
           <Image source={mapSource} resizeMode="stretch" style={{ width: worldW, height: worldH, opacity: regionNumber === 1 ? 1 : 0.84 }} />
-          {entries.map((encounter: any) => { const [x, y] = encounterPositions[encounter.id] ?? [0.8, 0.2]; const cleared = encounter.rank === "Boss" && currentRecord?.bossDefeated; const cooling = Boolean(currentProgress.encounterDefeatTimes[encounter.id] && encounter.rank !== "Boss" && now > 0 && now - Date.parse(currentProgress.encounterDefeatTimes[encounter.id]) < encounter.respawn * 1000); return <Pressable key={encounter.id} onPress={() => setSelectedEncounterID(encounter.id)} style={[styles.mapMarker, { left: worldW * x - 32, top: worldH * y - 38 }, selectedEncounterID === encounter.id && styles.mapMarkerSelected, (cleared || cooling) && styles.mapMarkerSleeping]}><EnemySprite variant={spriteFor(encounter)} size={56} /><Text numberOfLines={1} style={styles.mapMarkerName}>{encounter.name}</Text>{cleared && <Text style={styles.markerCheck}>CLEARED</Text>}</Pressable>; })}
+          {entries.map((encounter: any) => { const [x, y] = encounterPositions[encounter.id] ?? [0.8, 0.2]; const cleared = encounter.rank === "Boss" && currentRecord?.bossDefeated; const cooling = Boolean(currentProgress.encounterDefeatTimes[encounter.id] && encounter.rank !== "Boss" && now > 0 && now - Date.parse(currentProgress.encounterDefeatTimes[encounter.id]) < encounter.respawn * 1000); return <Pressable key={encounter.id} onPress={() => setSelectedEncounterID(encounter.id)} style={[styles.mapMarker, { left: worldW * x - 32, top: worldH * y - 38 }, activeEncounter?.id === encounter.id && styles.mapMarkerSelected, (cleared || cooling) && styles.mapMarkerSleeping]}><EnemySprite variant={spriteFor(encounter)} size={56} /><Text numberOfLines={1} style={styles.mapMarkerName}>{encounter.name}</Text>{cleared && <Text style={styles.markerCheck}>CLEARED</Text>}</Pressable>; })}
           <View style={[styles.mapPlayer, { left: worldW * mapPosition.x - 22, top: worldH * mapPosition.y - 42 }]}><Image source={classArt(kindOf(save))} resizeMode="contain" style={styles.mapPlayerImage} /><View style={styles.playerDot} /><Text style={styles.playerName}>{save.character.name}</Text></View>
         </View>
         <View style={styles.mapTopBadge}><Pill>{activeRegion.number} / {regions.length} · {activeRegion.name}</Pill><Pill tint={colors.teal}>MAP SAVED</Pill></View>
@@ -217,8 +214,8 @@ function ExploreScreen({ save, progress, regionNumber, setRegionNumber, activeRe
       <View style={[styles.encounterSidebar, wide && styles.encounterSidebarWide]}>
         <Card style={styles.encounterCard}>
           <View style={styles.rowBetween}><Text style={styles.eyebrow}>FIELD GUIDE</Text><Pill tint={colors.teal}>{entries.length} MARKS</Pill></View>
-          {entries.map((encounter: any) => { const available = encounter.rank === "Boss" ? !currentRecord?.bossDefeated : true; const isSelected = encounter.id === selectedEncounterID; return <Pressable key={encounter.id} onPress={() => setSelectedEncounterID(encounter.id)} style={[styles.fieldGuideRow, isSelected && styles.fieldGuideRowActive]}><EnemySprite variant={spriteFor(encounter)} size={38} /><View style={{ flex: 1 }}><Text numberOfLines={1} style={styles.cardTitle}>{encounter.name}</Text><Text style={styles.tiny}>{encounter.rank.toUpperCase()} · POWER {encounter.power}</Text></View><Text style={[styles.smallText, { color: available ? colors.teal : colors.dim }]}>{available ? "›" : "✓"}</Text></Pressable>; })}
-          {selected && <View style={styles.previewBox}><View style={styles.rowBetween}><Pill tint={rankColor(selected.rank)}>{selected.rank.toUpperCase()}</Pill><Text style={styles.tiny}>POWER {selected.power}</Text></View><Text style={styles.sectionTitle}>{selected.name}</Text><Text style={styles.smallText}>Possible spoils: gold, class XP, upgrade essence, and a chance at gear.</Text>{selected.rank === "Boss" && currentRecord?.bossDefeated ? <Text style={[styles.smallText, { color: colors.teal, marginTop: 8 }]}>Your class has already cleared this boss.</Text> : close(selected) ? <View style={{ gap: 8, marginTop: 10 }}><Button title={waiting ? "Recovering · try again soon" : "Begin battle"} disabled={Boolean(waiting || gameIsBattle(save))} onPress={() => act("begin_battle", { encounterID: selected.id })} />{selected.rank !== "Boss" && cp >= selected.power * 2 && <Button title="Quick victory · no health loss" kind="ghost" onPress={() => act("quick_victory", { encounterID: selected.id })} />}</View> : <Text style={[styles.smallText, { color: colors.gold, marginTop: 10 }]}>Walk closer to the marker to engage.</Text>}</View>}
+          {entries.map((encounter: any) => { const available = encounter.rank === "Boss" ? !currentRecord?.bossDefeated : true; const isSelected = encounter.id === activeEncounter?.id; return <Pressable key={encounter.id} onPress={() => setSelectedEncounterID(encounter.id)} style={[styles.fieldGuideRow, isSelected && styles.fieldGuideRowActive]}><EnemySprite variant={spriteFor(encounter)} size={38} /><View style={{ flex: 1 }}><Text numberOfLines={1} style={styles.cardTitle}>{encounter.name}</Text><Text style={styles.tiny}>{encounter.rank.toUpperCase()} · POWER {encounter.power}</Text></View><Text style={[styles.smallText, { color: available ? colors.teal : colors.dim }]}>{available ? "›" : "✓"}</Text></Pressable>; })}
+          {activeEncounter && <View style={styles.previewBox}><View style={styles.rowBetween}><Pill tint={rankColor(activeEncounter.rank)}>{activeEncounter.rank.toUpperCase()}</Pill><Text style={styles.tiny}>POWER {activeEncounter.power}</Text></View><Text style={styles.sectionTitle}>{activeEncounter.name}</Text><Text style={styles.smallText}>Possible spoils: gold, class XP, upgrade essence, and a chance at gear.</Text>{activeEncounter.rank === "Boss" && currentRecord?.bossDefeated ? <Text style={[styles.smallText, { color: colors.teal, marginTop: 8 }]}>Your class has already cleared this boss.</Text> : close(activeEncounter) ? <View style={{ gap: 8, marginTop: 10 }}><Button title={waiting ? "Recovering · try again soon" : "Begin battle"} disabled={Boolean(waiting || gameIsBattle(save))} onPress={() => act("begin_battle", { encounterID: activeEncounter.id })} />{activeEncounter.rank !== "Boss" && cp >= activeEncounter.power * 2 && <Button title="Quick victory · no health loss" kind="ghost" onPress={() => act("quick_victory", { encounterID: activeEncounter.id })} />}</View> : <Text style={[styles.smallText, { color: colors.gold, marginTop: 10 }]}>Walk closer to the marker to engage.</Text>}</View>}
           <View style={styles.rule} /><View style={styles.rowBetween}><Text style={styles.smallText}>Current health</Text><Text style={styles.cardTitle}>{currentProgress.currentHealth} / {currentProgress.maxHealth}</Text></View><ProgressBar value={currentProgress.currentHealth} max={currentProgress.maxHealth} tint={colors.teal} />
           <Button title="⌂  Home" kind="ghost" small onPress={() => setConfirmHome(true)} />
         </Card>

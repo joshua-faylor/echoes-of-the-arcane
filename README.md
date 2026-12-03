@@ -79,4 +79,4 @@ npm run lint
 npm run export:web
 ```
 
-These commands passed locally. The web export is built to `dist/`. The browser guest flow and a manual Necromancer battle were walked through locally; see [QA results](docs/QA_RESULTS.md) for what has and has not been verified. Native iPhone acceptance, the authenticated Supabase flow, and public Pages deployment still need to be completed before calling this a public release.
+These commands passed locally. The web export is built to `dist/` and deployed at the GitHub Pages URL above. The browser guest flow, map movement, quick-victory outcome return, and a manual Necromancer battle have been walked through locally; see [QA results](docs/QA_RESULTS.md) for what has and has not been verified. Native iPhone acceptance, authenticated Supabase save/restore, account deletion, and two-account isolation still need verification before calling this a production release.

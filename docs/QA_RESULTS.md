@@ -1,32 +1,34 @@
-# Local QA results
+# QA results
 
-Date: 2026-12-02  
-Environment: local static Expo web export served in a desktop browser at a narrow mobile-sized viewport; guest save. This is not an iPhone simulator or live-backend test.
+Last reviewed: 2026-12-03
 
-## Passed
+## Verified in this project
 
-- TypeScript strict typecheck: `npm run typecheck`.
-- Expo lint: `npm run lint`.
-- Static web export: `npm run export:web`.
-- Expo dependency/config check: `npx expo-doctor` (20/20 checks passed after adding the required `expo-asset` peer dependency).
-- Guest onboarding and persistent guest save creation.
-- Home, Shop, Gear, and Explore navigation.
-- Shop purchase reduces shared currency and marks the offer as purchased.
-- Empty Gloves filter shows an empty state rather than an unusable choose button.
-- Skill details can be inspected, selected into an empty loadout slot, and saved.
-- Loadout create, custom rename, and delete flows.
-- Explore shows encounter markers and a five-screen map; directional movement changes the saved map position and the encounter preview is available.
-- Manual Necromancer encounter: summon resolves, minions begin attacking on a later turn, enemy response appears in the log, and victory grants XP, currency, material, a skill discovery, and a gear drop.
+- `npm run typecheck` passes.
+- `npm run lint` passes.
+- `npm run export:web` completes and emits the GitHub Pages base path `/echoes-of-the-arcane`.
+- `git diff --check` passes.
+- A local exported build was opened in a browser. Guest save restored the existing Wizard state; Home → Explore worked.
+- On entering Ashen Crossing, the Ash Wisps preview and Begin battle action appeared automatically because the saved character was already within interaction range. This confirms proximity can open the encounter panel without clicking an enemy marker.
+- Map movement code has no boulder, river, or bridge collision checks. Movement is limited by the outer map bounds; rocks, water, and the bridge in the painting remain decorative.
+- An earlier local walkthrough covered guest onboarding, Home/Shop/Gear/Explore navigation, a shop purchase, gear/skill inspection and loadout changes, and one Necromancer battle with rewards. That was a focused manual walkthrough, not exhaustive button-by-button coverage.
+- The public GitHub Pages demo and Supabase deployment are configured and described in the README. Verify the current published commit after deployment.
 
-## Not verified yet
+## Still needs acceptance testing
 
-- Native iPhone simulator/device behavior, including audio playback and app lifecycle/resume.
-- Wizard manual combat and each authored elite/boss sequence.
-- Authenticated sign-up/sign-in/password reset, cross-device restoration, account deletion, and two-account RLS isolation.
-- Deployment of the current migration and Edge Function to Supabase.
-- GitHub Pages workflow and its published URL.
-- Full automated end-to-end coverage of every screen and button. The local check was a focused interactive walkthrough, not exhaustive automated QA.
+- Recheck the current published Pages build after this map update is deployed.
+- Walk around the map on a phone-sized touch viewport and desktop keyboard controls; confirm the joystick and WASD/arrow inputs feel usable and outer bounds behave correctly.
+- Verify the proximity panel changes to the nearest encounter as the player moves between enemy markers, and shows the intended far-away state outside interaction range.
+- Run a full authenticated flow using an email account the student controls: sign up, confirm email, create/read/update character and loadouts, buy/equip/upgrade/sell gear, complete a battle, sign out/in, and confirm server state restoration.
+- Test password reset, account deletion, and two-account isolation (RLS) with separate user-controlled accounts. Do not use production player data for isolation tests.
+- Verify the native iPhone build and app lifecycle/audio behavior in Xcode or on a device if the instructor expects a phone-native demo. Pages is the quick browser demo, not an installed iOS package.
+- Play through Wizard and Necromancer battles, all authored elite/boss patterns, retreat/defeat/respawn, status effects, shop rotation, inventory cap, and class switching.
+- Rehearse the presentation on the device/browser and network that will be used in class.
 
-## Tooling note
+## Scope and known limits
 
-The default npm cache under the user's home directory contains root-owned files (`EPERM`), so Expo Doctor was run with a clean task-local cache instead. `npm audit --omit=dev` currently reports 21 moderate dependency-path findings from the Expo toolchain's transitive `minimatch` dependency; npm reports no available fix. No broad or forceful dependency update was applied. Recheck this before public release.
+This is a course prototype, not a production release. Visual and combat balance need further playtesting; regions 3–6 reuse existing map paintings with palette changes. Guilds and the live faction war remain explicitly out of the class MVP. See [PROJECT_SPEC.md](PROJECT_SPEC.md) for acceptance scope and [README.md](../README.md) for setup and hosting.
+
+## Previous tooling note
+
+The default npm cache under the user's home directory has root-owned files, so Expo Doctor was previously run with a clean task-local cache; that run passed 20/20 checks. A prior audit reported moderate transitive dependency findings in the Expo toolchain. Recheck dependencies before any public production release; no forceful dependency update was applied.
