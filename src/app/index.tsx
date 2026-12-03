@@ -172,7 +172,7 @@ function ExploreScreen({ save, progress, regionNumber, setRegionNumber, activeRe
       const current = positionRef.current;
       const step = 0.0008;
       const next = { x: Math.max(0.06, Math.min(0.94, current.x + dx * step)), y: Math.max(0.06, Math.min(0.94, current.y + dy * step)) };
-        const obstacles = regionNumber === 1 ? [[0.72, 0.27, 0.055], [0.30, 0.49, 0.045], [0.35, 0.83, 0.06], [0.55, 0.90, 0.05], [0.89, 0.42, 0.04]] : [[0.43, 0.51, 0.035], [0.68, 0.57, 0.04], [0.38, 0.27, 0.03], [0.76, 0.35, 0.03]];
+        const obstacles = regionNumber === 1 ? [[0.73, 0.30, 0.055], [0.21, 0.34, 0.055], [0.64, 0.41, 0.05], [0.31, 0.55, 0.045], [0.44, 0.86, 0.07], [0.72, 0.88, 0.06], [0.89, 0.42, 0.04]] : [[0.43, 0.51, 0.035], [0.68, 0.57, 0.04], [0.38, 0.27, 0.03], [0.76, 0.35, 0.03]];
         const blocked = obstacles.some(([x, y, radius]: number[]) => Math.hypot(next.x - x, next.y - y) < radius);
         const riverTop = 0.35 + next.x * 0.27; const riverBottom = 0.54 + next.x * 0.2;
         const inRiver = next.y > riverTop && next.y < riverBottom;
