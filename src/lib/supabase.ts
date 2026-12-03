@@ -10,7 +10,7 @@ export const supabase: SupabaseClient | null = liveBackendAvailable
   : null;
 export async function gameAction<T = any>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
   if (!supabase) throw new Error("The hosted backend is not configured in this build.");
-  const { data, error } = await supabase.functions.invoke("game-api", { body: { action, ...payload } });
+  const { data, error } = await supabase.functions.invoke("game-api", { body: { action, ...payload }, timeout: 12000 });
   if (error) throw new Error(error.message || "The game service could not complete that action.");
   if (data?.error) throw new Error(data.error);
   return data as T;

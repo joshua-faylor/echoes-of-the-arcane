@@ -92,7 +92,23 @@ export function GameProvider({ children }: React.PropsWithChildren) {
       if (mode === "live") { const response = await gameAction<{ state: Save }>(action, payload); updated = response.state; setSave(updated); }
       else { updated = applyDemoAction(save, action, payload); setSave(updated); await AsyncStorage.setItem(DEMO_SAVE_KEY, JSON.stringify(updated)); }
       if (!save.lastBattleOutcome?.won && updated.lastBattleOutcome?.won) playCue("victory");
-    } catch (caught) { const message = caught instanceof Error ? caught.message : "That action could not be completed."; setError(message); throw caught; }
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "That action could not be completed.";
+      const isBattleTurn = ["advance_turn", "skip_turn"].includes(action);
+      const isConnectionFailure = /timeout|timed out|abort|fetch|network|connection/i.test(message);
+      if (mode === "live" && isBattleTurn && isConnectionFailure) {
+        try {
+          const latest = await gameAction<{ state: Save | null }>("load_game");
+          if (latest.state) {
+            setSave(latest.state);
+            setError("The battle response was delayed. Your latest saved battle state is restored; check the combat log before choosing again.");
+          } else setError("The battle response was delayed. Your saved character could not be loaded; try reloading the game.");
+        } catch {
+          setError("The battle service did not respond. Your turn stopped waiting; check your connection and reload before continuing.");
+        }
+      } else setError(message);
+      throw caught;
+    }
     finally { setIsProcessing(false); }
   }, [mode, save, playCue]);
 
