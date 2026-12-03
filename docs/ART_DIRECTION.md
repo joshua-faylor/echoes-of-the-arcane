@@ -1,8 +1,18 @@
-# Veilfront visual style reference
+# Echoes of the Arcane visual style reference
 
 ## Direction
 
-Dark fantasy storybook, readable at phone size. The art combines hand-painted character portraits and environmental paintings with a restrained interface: charcoal and ink backgrounds, warm parchment text, amber focus accents, teal restoration/success states, and violet necromancy accents. Use original Veilfront names and imagery.
+Dark fantasy storybook, readable at phone size. The art combines hand-painted character portraits and environmental paintings with a restrained interface: charcoal and ink backgrounds, warm parchment text, amber focus accents, teal restoration/success states, and violet necromancy accents. Use original Echoes of the Arcane names and imagery. The Ashen Crossing map uses a wide painted world scene with the stone bridge and boulders painted into the landscape; do not add floating labels or oversized CSS obstacles over it. Enemy and minion art should be transparent cutouts with strong silhouettes and the same painted storybook finish.
+
+## Story premise
+
+The ancient Veil once separated the living world from the quiet beyond. It shattered in an event remembered as the Veilfall. Wizards believe its boundary must be repaired; Necromancers believe it must be remade so the dead are no longer bound to it. The player is a Wayfarer, crossing contested regions to uncover who broke the Veil and why. Keep story text short and deliver it in small Chronicle cards, regional introductions, boss-clear moments, and encounter flavor rather than long exposition.
+
+## Added assets
+
+- `assets/game/ashen-crossing-map-v2.png`: wide Ashen Crossing map art with integrated stream crossing and stone bridge.
+- `assets/game/summoned-retinue.png`: transparent skeleton and wisp group used when Necromancer summons are active.
+- `assets/game/enemies.png`: transparent enemy sprite sheet; crop each quadrant to show the matching enemy rather than stretching the full sheet.
 
 ## UI tokens
 

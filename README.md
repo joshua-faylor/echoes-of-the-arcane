@@ -1,6 +1,6 @@
-# Veilfront
+# Echoes of the Arcane
 
-Veilfront is a mobile-first fantasy RPG built with React Native, Expo Router, and TypeScript. It is also exported as a static web demo for GitHub Pages. Players explore six connected regions, choose encounters, resolve turn-based battles, build Wizard or Necromancer loadouts, acquire and upgrade gear, and progress toward each class's regional boss.
+Echoes of the Arcane is a responsive fantasy RPG built with React Native, Expo Router, and TypeScript. It is also exported as a static web game for GitHub Pages. Players explore six connected regions, choose encounters, resolve turn-based battles, build Wizard or Necromancer loadouts, acquire and upgrade gear, and progress toward each class's regional boss.
 
 The Expo app is a separate frontend. The existing SwiftUI/MVVM project remains in `../WizardWarPrototype` and is not changed by this Expo project.
 
@@ -10,7 +10,7 @@ The Expo app is a separate frontend. The existing SwiftUI/MVVM project remains i
 - GitHub Pages demo: https://joshua-faylor.github.io/veilfront-expo/
 - Supabase project: `https://jtxauykrymuwonpousth.supabase.co`; the app's hosted account flow calls the `game-api` Edge Function.
 
-Guest mode saves only in that browser/device. Hosted sign-in, account sync, password reset, and account deletion use Supabase. Email confirmation is enabled; the Pages URL is configured as the Supabase Auth Site URL and redirect allow-list entry.
+Guest mode saves and restores in that browser/device. Hosted sign-in, account sync, password reset, and account deletion use Supabase. Email confirmation is enabled; the Pages URL is configured as the Supabase Auth Site URL and redirect allow-list entry.
 
 ## Run locally
 

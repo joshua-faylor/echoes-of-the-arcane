@@ -46,10 +46,16 @@ export function GameProvider({ children }: React.PropsWithChildren) {
     void player.seekTo(0).then(() => player.play()).catch(() => {});
   }, [audioEnabled]);
 
+  const restoreGuestSave = useCallback(async () => {
+    const stored = await AsyncStorage.getItem(DEMO_SAVE_KEY);
+    setSession(null);
+    if (stored) { setMode("demo"); setSave(JSON.parse(stored)); setScreen("Home"); }
+    else { setMode(null); setSave(null); }
+  }, []);
   const reload = useCallback(async () => {
-    if (!supabase) { setIsLoading(false); return; }
     setIsLoading(true);
     try {
+      if (!supabase) { await restoreGuestSave(); return; }
       const { data } = await supabase.auth.getSession(); const currentSession = data.session;
       setSession(currentSession);
       if (currentSession) {
@@ -57,20 +63,22 @@ export function GameProvider({ children }: React.PropsWithChildren) {
         let state = response.state;
         if (state?.activeBattle) { const abandoned = await gameAction<{ state: Save }>("abandon_battle"); state = abandoned.state; setNotice("An interrupted battle was cleared. You’re back at base without a penalty."); }
         setSave(state);
-      }
+      } else await restoreGuestSave();
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not restore the hosted game."); }
     finally { setIsLoading(false); }
-  }, []);
+  }, [restoreGuestSave]);
 
   useEffect(() => {
     const initialRestore = setTimeout(() => { void reload(); }, 0);
     if (!supabase) return () => clearTimeout(initialRestore);
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession); if (!nextSession) { setMode(null); setSave(null); }
+    let initialAuthEvent = true;
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      const isInitialEvent = initialAuthEvent; initialAuthEvent = false;
+      setSession(nextSession); if (!nextSession) { if (isInitialEvent || event === "INITIAL_SESSION") void restoreGuestSave(); else { setMode(null); setSave(null); } }
       else { setMode("live"); setTimeout(() => reload(), 0); }
     });
     return () => { clearTimeout(initialRestore); data.subscription.unsubscribe(); };
-  }, [reload]);
+  }, [reload, restoreGuestSave]);
 
   const run = useCallback(async (action: string, payload: Record<string, any> = {}) => {
     if (!save || !mode) throw new Error("Start a game before performing that action.");

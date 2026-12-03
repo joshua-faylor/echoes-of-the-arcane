@@ -2,7 +2,7 @@
 
 ## Agentic IDE setup
 
-Use Codex desktop as the agentic AI IDE for planning and implementation. Open this `VeilfrontExpo` directory as the project root so project guidance and source context are available. VS Code is optional for direct edits. Use Xcode for iOS simulator/device builds; Android Studio is only needed for Android native builds.
+Use Codex desktop as the agentic AI IDE for planning and implementation. Open this `VeilfrontExpo` directory (the source folder currently keeps its original repository name) as the project root so project guidance and source context are available. VS Code is optional for direct edits. Use Xcode for iOS simulator/device builds; Android Studio is only needed for Android native builds.
 
 ## Prerequisites
 

@@ -145,7 +145,8 @@ function awardVictory(state: any, battle: any, quick = false) {
   }
   entry(state, "battle_reward", gold, material, state.character.activeClass, definition.name);
   state.activeBattle = null;
-  state.lastBattleOutcome = { won: true, title: quick ? "Quick Victory" : "Victory", summary: `You earned ${xp} XP, ${gold} currency, and ${material} upgrade material.${discoveries.length ? ` New skills: ${discoveries.join(", ")}.` : ""}${gearDropName ? ` Gear found: ${gearDropName}.` : progress.inventory.length >= 500 ? " Inventory full: gear drops were skipped." : ""}`, xp, currency: gold, material, gearDropName };
+  const nextRegionName = definition.rank === "Boss" ? regions.find((region: any) => region.number === definition.region + 1)?.name ?? null : null;
+  state.lastBattleOutcome = { won: true, title: quick ? "Quick Victory" : "Victory", summary: `You earned ${xp} XP, ${gold} currency, and ${material} upgrade material.${discoveries.length ? ` New skills: ${discoveries.join(", ")}.` : ""}${gearDropName ? ` Gear found: ${gearDropName}.` : progress.inventory.length >= 500 ? " Inventory full: gear drops were skipped." : ""}`, xp, currency: gold, material, gearDropName, encounterID: battle.encounterID, encounterName: definition.name, regionCleared: definition.rank === "Boss", nextRegionName };
 }
 function beginBattle(state: any, encounterID: string) {
   if (state.activeBattle) fail("Finish your active battle first.");

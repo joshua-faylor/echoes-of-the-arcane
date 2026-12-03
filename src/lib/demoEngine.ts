@@ -48,7 +48,8 @@ function awardVictory(state: Save, battle: any, quick = false) {
   let gearDropName: string | null = null; const drop = Math.random() < (encounter.rank === "Boss" ? 1 : encounter.rank === "Elite" ? 0.6 : 0.3);
   if (drop && p.inventory.length < 500) { const choices = gearCatalog.filter((g: any) => g.characterClass === p.characterClass && (g.level <= Math.max(1, p.level)) && (encounter.rank === "Boss" || g.rarity !== "Legendary")); const gear = choices[Math.floor(Math.random() * choices.length)]; if (gear) { p.inventory.push({ id: uid(), definitionID: gear.id, itemLevel: Math.max(1, Math.floor(Math.random() ** 2 * p.level) + 1), rarity: gear.rarity, acquiredAt: now(), upgradeCount: 0 }); gearDropName = gear.name; } }
   entry(state, "battle_reward", gold, material, p.characterClass, encounter.name); state.activeBattle = null;
-  state.lastBattleOutcome = { won: true, title: quick ? "Quick Victory" : "Victory", summary: `+${xp} XP · +${gold} gold · +${material} materials${discoveries.length ? ` · New: ${discoveries.join(", ")}` : ""}${gearDropName ? ` · Found ${gearDropName}` : ""}`, xp, currency: gold, material, gearDropName };
+  const nextRegionName = encounter.rank === "Boss" ? regions.find((region: any) => region.number === encounter.region + 1)?.name ?? null : null;
+  state.lastBattleOutcome = { won: true, title: quick ? "Quick Victory" : "Victory", summary: `+${xp} XP · +${gold} gold · +${material} materials${discoveries.length ? ` · New: ${discoveries.join(", ")}` : ""}${gearDropName ? ` · Found ${gearDropName}` : ""}`, xp, currency: gold, material, gearDropName, encounterID: encounter.id, encounterName: encounter.name, regionCleared: encounter.rank === "Boss", nextRegionName };
 }
 function beginBattle(state: Save, encounterID: string) {
   const encounter = encounterCatalog.find(item => item.id === encounterID); if (!encounter) throw new Error("Encounter not found.");

@@ -1,4 +1,4 @@
-# Veilfront data design
+# Echoes of the Arcane data design
 
 ## Ownership and authority
 

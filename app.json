@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Veilfront",
+    "name": "Echoes of the Arcane",
     "slug": "veilfront-expo",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -23,6 +23,9 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "name": "Echoes of the Arcane",
+      "shortName": "Echoes",
+      "description": "Explore the frontier, master your spells, and uncover the truth behind the Veilfall.",
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/favicon.png"

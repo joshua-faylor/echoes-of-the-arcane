@@ -1,4 +1,4 @@
-# Veilfront — Project 2 Option 2 Specification
+# Echoes of the Arcane — Project 2 Option 2 Specification
 
 **Student:** Josh Faylor  
 **Course:** Mobile Platform Development  
@@ -6,7 +6,7 @@
 
 ## Problem
 
-Mobile RPG players want character growth that feels active in a short session and rewarding over a longer one. Idle games can leave players waiting without making many decisions. Veilfront focuses on exploration and player-chosen turns, while placing that solo journey inside a larger Wizard-versus-Necromancer conflict.
+Mobile RPG players want character growth that feels active in a short session and rewarding over a longer one. Idle games can leave players waiting without making many decisions. Echoes of the Arcane focuses on exploration and player-chosen turns, while placing that solo journey inside a larger Wizard-versus-Necromancer conflict.
 
 ## Users
 
@@ -16,9 +16,9 @@ Mobile RPG players want character growth that feels active in a short session an
 
 ## Product and MVP
 
-Veilfront is a portrait, mobile-first solo RPG. A player creates an account or starts a local guest save, chooses a Wizard or Necromancer, and explores six connected regions. Each region has five normal encounters, an elite, and a boss (35 encounters total). The player approaches a visible encounter, chooses whether to fight, then picks a skill and target each turn. Battles resolve through the local demo engine in guest mode or a trusted Supabase Edge Function for signed-in mode.
+Echoes of the Arcane is a responsive solo RPG for mobile and web. A player creates an account or starts a local guest save, chooses a Wizard or Necromancer, and explores six connected regions. Each region has five normal encounters, an elite, and a boss (35 encounters total). The player approaches a visible encounter, chooses whether to fight, then picks a skill and target each turn. Battles resolve through the local demo engine in guest mode or a trusted Supabase Edge Function for signed-in mode.
 
-Players earn class XP, skill XP, currency, upgrade materials, and gear. Gear, skills, loadouts, map progress, and boss gates are class-specific; currency and upgrade material are shared across the two class profiles. Boss defeat unlocks that class's next region. Guilds, faction-war events, and real-time multiplayer are future work; Guild is a labeled Coming Later screen.
+Players earn class XP, skill XP, currency, upgrade materials, and gear. Gear, skills, loadouts, map progress, and boss gates are class-specific; currency and upgrade material are shared across the two class profiles. Boss defeat unlocks that class's next region. Guilds, faction-war events, and real-time multiplayer remain future work and are not shown as active navigation.
 
 ## Meaningful domain data and CRUD
 
@@ -43,7 +43,7 @@ The core demo route is sign up → create character → Home → edit loadout �
 
 1. Guest can enter a Wizard or Necromancer campaign; refresh/reopen restores the local save.
 2. Character has two independent class records, with only its selected class receiving starter equipment.
-3. Home, Shop, Gear, Skills, Profile, Guild placeholder, and Explore navigation are reachable.
+3. Home, Shop, Gear/Skills, Profile, and Explore are reachable; desktop navigation is across the top, mobile navigation along the bottom, and Explore hides global navigation.
 4. Movement is bounded by world edges, boulders, and river-crossing rules; markers show 35 campaign encounters across region selection.
 5. Normal/elite encounters offer an optional Quick Victory only when eligible; bosses require manual combat.
 6. Battle actions validate skill/mana/cooldown/target; minions, enemies, statuses, health, and rewards resolve; defeat and retreat behave as specified.
