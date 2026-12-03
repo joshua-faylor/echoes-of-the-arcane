@@ -6,11 +6,11 @@ The Expo app is a separate frontend. The existing SwiftUI/MVVM project remains i
 
 ## Demo and repository
 
-- GitHub repository target: https://github.com/joshua-faylor/veilfront-expo (creation and source publication are pending)
-- GitHub Pages target: https://joshua-faylor.github.io/veilfront-expo/ (deployment is pending the repository and Actions run)
-- Supabase project: `https://jtxauykrymuwonpousth.supabase.co`; the app's hosted account flow calls the `game-api` Edge Function. The new migration/function in this repo must be deployed before treating this expanded build as live.
+- GitHub repository: https://github.com/joshua-faylor/veilfront-expo (public)
+- GitHub Pages demo: https://joshua-faylor.github.io/veilfront-expo/
+- Supabase project: `https://jtxauykrymuwonpousth.supabase.co`; the app's hosted account flow calls the `game-api` Edge Function.
 
-Guest mode works without backend configuration and saves only in that browser/device. Hosted sign-in, account sync, password reset, and account deletion require the two Expo public configuration values below. The connected project currently requires email confirmation, so add the public Pages URL to Supabase Auth's Site URL/redirect allow-list before testing account creation from Pages.
+Guest mode saves only in that browser/device. Hosted sign-in, account sync, password reset, and account deletion use Supabase. Email confirmation is enabled; the Pages URL is configured as the Supabase Auth Site URL and redirect allow-list entry.
 
 ## Run locally
 
@@ -36,7 +36,7 @@ The publishable/anon key is designed for client use and is constrained by authen
 
 ## Supabase deployment
 
-The project includes the database migration and `game-api` Edge Function source under `supabase/`. These files describe the intended trusted backend, but have not been deployed as part of this local build.
+The migration has been applied to the Supabase project, and the `game-api` Edge Function has been updated from the expanded game source. The project contains the nine game tables, the `commit_game_save` transaction, and owner-scoped read policies. No player saves existed during the deployment check.
 
 ```sh
 supabase login
@@ -45,11 +45,11 @@ supabase db push
 supabase functions deploy game-api
 ```
 
-The Edge Function validates the signed-in account and resolves game commands. Its service role remains server-side. Before enabling real accounts, verify the project's email confirmation templates and redirect allow-list, database RLS, function secrets, and account-deletion path.
+The Edge Function validates the signed-in account and resolves game commands. Its service role remains server-side. The Pages Auth URL and redirect are configured; email confirmation remains enabled. For a fresh environment, verify function secrets and test account deletion before real users depend on it.
 
 ## GitHub Pages
 
-The workflow at `.github/workflows/pages.yml` exports the web build on pushes to `main`. In repository settings, enable Pages with **GitHub Actions** as the source. For hosted account support, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as GitHub Actions repository secrets, and allow `https://joshua-faylor.github.io/veilfront-expo/` in Supabase Auth redirect settings. Pages without those values still runs the local guest demo.
+The workflow at `.github/workflows/pages.yml` exports the web build on pushes to `main`; GitHub Pages uses **GitHub Actions** as its source. The `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` Actions secrets have been configured for the hosted build. Supabase Auth must allow `https://joshua-faylor.github.io/veilfront-expo/` as its site/redirect URL before email-confirmation sign-in works from Pages. Pages without those values still runs the local guest demo.
 
 Expo static export base path is configured as `/veilfront-expo`. If the repository name changes, update `expo.experiments.baseUrl` in `app.json` and the workflow links in this README.
 

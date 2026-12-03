@@ -2,7 +2,7 @@
 
 **Student:** Josh Faylor  
 **Course:** Mobile Platform Development  
-**Status:** Playable local prototype; GitHub Pages and the expanded Supabase deployment remain setup steps.
+**Status:** Playable Expo prototype deployed to GitHub Pages; Supabase schema, Auth redirect configuration, and `game-api` Edge Function are deployed. Authenticated save/restore still needs a user-owned email confirmation test.
 
 ## Problem
 
@@ -48,5 +48,5 @@ The core demo route is sign up → create character → Home → edit loadout �
 5. Normal/elite encounters offer an optional Quick Victory only when eligible; bosses require manual combat.
 6. Battle actions validate skill/mana/cooldown/target; minions, enemies, statuses, health, and rewards resolve; defeat and retreat behave as specified.
 7. Gear purchase/equip/upgrade/sell and loadout add/rename/clear/activate/delete update saved state and enforce eligibility.
-8. Hosted account route restores state after sign out/in; owner isolation and server-side reward authority are enforced by Supabase (deployment and live acceptance pending).
-9. Lint, typecheck, and static web export pass; complete native iPhone, authenticated backend, and public hosting acceptance before public use.
+8. Hosted account route restores state after sign out/in; owner isolation and server-side reward authority are enforced by Supabase (authenticated save/restore remains to be accepted with a user-owned account).
+9. Lint, typecheck, and static web export pass; repeat authenticated acceptance on the deployed URL and native iPhone before public use.
