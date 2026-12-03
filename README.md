@@ -6,8 +6,8 @@ The Expo app is a separate frontend. The existing SwiftUI/MVVM project remains i
 
 ## Demo and repository
 
-- GitHub repository: https://github.com/joshua-faylor/veilfront-expo (public)
-- GitHub Pages demo: https://joshua-faylor.github.io/veilfront-expo/
+- GitHub repository: https://github.com/joshua-faylor/echoes-of-the-arcane (public)
+- GitHub Pages demo: https://joshua-faylor.github.io/echoes-of-the-arcane/
 - Supabase project: `https://jtxauykrymuwonpousth.supabase.co`; the app's hosted account flow calls the `game-api` Edge Function.
 
 Guest mode saves and restores in that browser/device. Hosted sign-in, account sync, password reset, and account deletion use Supabase. Email confirmation is enabled; the Pages URL is configured as the Supabase Auth Site URL and redirect allow-list entry.
@@ -49,9 +49,9 @@ The Edge Function validates the signed-in account and resolves game commands. It
 
 ## GitHub Pages
 
-The workflow at `.github/workflows/pages.yml` exports the web build on pushes to `main`; GitHub Pages uses **GitHub Actions** as its source. The `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` Actions secrets have been configured for the hosted build. Supabase Auth must allow `https://joshua-faylor.github.io/veilfront-expo/` as its site/redirect URL before email-confirmation sign-in works from Pages. Pages without those values still runs the local guest demo.
+The workflow at `.github/workflows/pages.yml` exports the web build on pushes to `main`; GitHub Pages uses **GitHub Actions** as its source. The `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` Actions secrets have been configured for the hosted build. Supabase Auth must allow `https://joshua-faylor.github.io/echoes-of-the-arcane/` as its site/redirect URL before email-confirmation sign-in works from Pages. Pages without those values still runs the local guest demo.
 
-Expo static export base path is configured as `/veilfront-expo`. If the repository name changes, update `expo.experiments.baseUrl` in `app.json` and the workflow links in this README.
+Expo static export base path is configured as `/echoes-of-the-arcane`. Keep it aligned with the repository name and public Pages URL.
 
 ## Game content
 

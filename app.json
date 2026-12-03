@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "Echoes of the Arcane",
-    "slug": "veilfront-expo",
+    "slug": "echoes-of-the-arcane",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "scheme": "veilfront",
+    "scheme": "echoes-of-the-arcane",
     "experiments": {
-      "baseUrl": "/veilfront-expo"
+      "baseUrl": "/echoes-of-the-arcane"
     },
     "ios": {
       "supportsTablet": true
